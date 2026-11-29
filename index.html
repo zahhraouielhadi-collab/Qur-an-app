@@ -29,7 +29,7 @@
   --line:rgba(233,230,220,.14);
   --f-ar:"Amiri Quran","Amiri","Scheherazade New","Traditional Arabic",serif;
   --f-body:"Newsreader",Georgia,"Times New Roman",serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --f-mono:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif; /* police de l'iPhone pour toutes les petites étiquettes */
   color-scheme:dark;
 }
 html,body{background:var(--night);color:var(--ink)}
@@ -543,7 +543,7 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5}
 .ivs-dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:300px}
 .ivs-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18);transition:background .3s,transform .3s}
 .ivs-dots i.done{background:rgba(227,193,120,.7)}.ivs-dots i.cur{background:var(--gold);transform:scale(1.5)}
-.ivs-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:10px 18px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.ivs-stage>*{grid-area:1/1}.ivs-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:10px 18px;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .ivc{grid-area:1/1;width:100%;max-width:520px;display:grid;gap:14px;justify-items:center;text-align:center;padding:22px 20px 20px;border-radius:22px;background:linear-gradient(180deg,rgba(18,24,48,.32),rgba(10,14,30,.5));border:1px solid rgba(227,193,120,.22);box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s}
 .ivc.out-l{transform:translateX(-110%) rotate(-6deg);opacity:0}.ivc.out-r{transform:translateX(110%) rotate(6deg);opacity:0}.ivc.in-r{transform:translateX(60%) scale(.92);opacity:0}.ivc.in-l{transform:translateX(-60%) scale(.92);opacity:0}
 .ivc-t{margin:0;font:400 19px/1.35 var(--f-body);color:#f3e6c4}
@@ -734,6 +734,11 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5}
 .pray-list .pn,.ph-n b{font-family:-apple-system,"SF Pro Display","Helvetica Neue",system-ui,sans-serif!important;font-weight:500!important}
 .ph-in{font-family:-apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif!important}
 .ivs-city{font:600 13px -apple-system,"SF Pro Text","Helvetica Neue",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+
+/* l'arabe ne supporte pas l'espacement des lettres : il casse la liaison entre les lettres */
+[lang="ar"],[dir="rtl"],.ar,.ivc-ar,.n-ar{letter-spacing:0!important}
+/* étiquettes : espacement plus léger, lisible */
+.eyebrow,.ivc-rep,.ivc-tabs button,.ov-btn,.set-h,.som-meta{letter-spacing:.06em!important}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
@@ -1777,7 +1782,7 @@ function lrStartVerse(v,again,natural){
   }else go();
 }
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-function lrPlay(){if(LR.lang==="taf"){tafToggle();return}setTimeout(mediaMeta,300);dayMark();$("lr").classList.add("playing");if(LR.playing)return;LR.playing=true;$("lr-play").classList.add("on");$("lr-play").querySelector(".gplay-l").textContent="Pause";sheetHide(true);lrStartVerse(LR.v)}
+function lrPlay(){hush("quran");if(LR.lang==="taf"){tafToggle();return}setTimeout(mediaMeta,300);dayMark();$("lr").classList.add("playing");if(LR.playing)return;LR.playing=true;$("lr-play").classList.add("on");$("lr-play").querySelector(".gplay-l").textContent="Pause";sheetHide(true);lrStartVerse(LR.v)}
 function lrPause(){if(typeof TAFR!=="undefined"&&TAFR.on)tafStop();LR.playing=false;$("lr").classList.remove("playing");$("lr-play").classList.remove("on");$("lr-play").querySelector(".gplay-l").textContent="Écouter";if(LR.audio)LR.audio.pause();if(LR.tts){LR.tts=null;try{speechSynthesis.cancel()}catch(e){}}}
 function lrTick(ms){
   if(!$("lr").hidden){
@@ -2258,7 +2263,7 @@ function openName(i){
   document.getElementById("n-next").textContent=i===NAMES.length-1?"Premier nom":"Suivant";
   window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});
 }
-function sayName(){const n=NAMES[curName];try{const u=new SpeechSynthesisUtterance(n.ar);u.lang="ar-SA";u.rate=.75;const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function sayName(){hush("name");const n=NAMES[curName];try{const u=new SpeechSynthesisUtterance(n.ar);u.lang="ar-SA";u.rate=.75;const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 document.getElementById("n-say").onclick=()=>{tvStop();sayName()};
 document.getElementById("n-say-fr").onclick=e=>{const n=NAMES[curName].n,b=e.currentTarget;SET.frv==="tel"?spkFr(nameSpeech(NAMES[curName]),b,"Écouter l'explication"):tvPlay([NA_X.has(n)?`names/${pad3(n)}_m`:`names/${pad3(n)}_x`],b,"Écouter l'explication")};
 function step(d){openName((curName+d+NAMES.length)%NAMES.length)}
@@ -2343,7 +2348,7 @@ function naStep(){if(!NA.on)return;if(NA.k>=NA.steps.length){naStop();return}
   if(st.k==="ar"){u.lang="ar-SA";const v=arVoice();if(v)u.voice=v;u.rate=.8*SET.rate}else{u.lang="fr-FR";const v=frVoice();if(v)u.voice=v;u.rate=.95*SET.rate}
   u.onend=()=>{NA.timer=setTimeout(naStep,60)};u.onerror=()=>{NA.timer=setTimeout(naStep,400)};
   try{speechSynthesis.speak(u)}catch(e){NA.timer=setTimeout(naStep,600)}}
-function naPlay(){if(NA.on){naStop();return}if(!("speechSynthesis" in window))return;
+function naPlay(){if(NA.on){naStop();return}hush("na");if(!("speechSynthesis" in window))return;
   try{speechSynthesis.cancel()}catch(e){}NA.on=true;NA.steps=naBuild();NA.k=0;$("na-play").textContent="❚❚ Pause";naStep()}
 function naStop(){NA.on=false;clearTimeout(NA.timer);try{TVA.pause();TVA.ontimeupdate=null}catch(e){}try{speechSynthesis.cancel()}catch(e){}$("na-play").textContent="▶ Écouter";document.querySelectorAll(".na.you").forEach(x=>x.classList.remove("you"))}
 function naOpen(play){if(!$("na-list").children.length)naRender();$("nall").hidden=false;document.body.style.overflow="hidden";naHi(NA.i,true);if(play)naPlay()}
@@ -2380,7 +2385,7 @@ try{speechSynthesis.addEventListener("voiceschanged",()=>{if(!$("settings").hidd
 setApply();
 /* ---------- onglets ---------- */
 document.querySelectorAll(".tabbar button").forEach(b=>b.onclick=()=>{({read:$("t-read"),names:$("t-names"),inv:$("t-inv"),settings:$("t-set")})[b.dataset.t].click();
-  document.querySelectorAll(".tabbar button").forEach(x=>x===b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));scrollTo({top:0});if(typeof dayCheck==="function")dayCheck()});
+  document.querySelectorAll(".tabbar button").forEach(x=>x===b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));scrollTo({top:0});try{ivStopAudio();tvStop();spkStop();if(NA.on)naStop()}catch(e){}if(typeof dayCheck==="function")dayCheck()});
 // --- accueil : date, prochaine prière, raccourcis ---
 function homeRender(){try{
   const d=new Date(),g=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"}).format(d);
@@ -2460,7 +2465,7 @@ function invRender(keep){
   $("inv-m").setAttribute("aria-pressed",INV.mode==="m");$("inv-s").setAttribute("aria-pressed",INV.mode==="s");
   Object.keys(INV.cnt).forEach(k=>{if(!k.startsWith(dayKey()))delete INV.cnt[k]});
   const it=invItems();if(!keep){const f=it.findIndex(a=>(INV.cnt[invKey(a)]||0)<a.rep);IVI=f<0?it.length:f}
-  $("ivs-title").textContent=INV.mode==="m"?"Invocations du matin · أذكار الصباح":"Invocations du soir · أذكار المساء";
+  $("ivs-title").innerHTML=INV.mode==="m"?'Invocations du matin · <span lang="ar">أذكار الصباح</span>':'Invocations du soir · <span lang="ar">أذكار المساء</span>';
   ivSky.mode(INV.mode);ivShow(0);invRem()}
 function ivCard(a,i,n){const S=INV.mode==="s",ar=(S&&a.arS||a.ar).replace(/\n/g,"\n\n"),ph=S&&a.phS||a.ph,fr=(S&&a.frS||a.fr).replace(/\n/g,"\n\n");
   const len=ar.length,fs=len<60?34:len<140?29:len<300?25:22;
@@ -2485,13 +2490,14 @@ function ivCard(a,i,n){const S=INV.mode==="s",ar=(S&&a.arS||a.ar).replace(/\n/g,
     ivDots();if(c===a.rep)setTimeout(()=>{if(IVI===i)ivShow(1)},700)};
   paint();return el}
 function ivDots(){const it=invItems();$("ivs-dots").innerHTML=it.map((a,j)=>`<i class="${(INV.cnt[invKey(a)]||0)>=a.rep?"done":""} ${j===IVI?"cur":""}"></i>`).join("")}
-function ivShow(dir){const it=invItems(),st=$("ivs-stage");IVI=Math.max(0,Math.min(it.length,IVI+dir));
-  const old=st.firstElementChild;
+function ivShow(dir){const it=invItems(),st=$("ivs-stage");IVI=Math.max(0,Math.min(it.length,IVI+dir));if(dir)ivStopAudio();
+  // une seule carte à l'écran : on retire tout de suite les cartes qui étaient encore en train de partir
+  const kids=[...st.children],old=kids.pop()||null;kids.forEach(k=>k.remove());clearTimeout(ivShow.t);
   let el;if(IVI>=it.length){el=document.createElement("div");el.className="ivs-end";
     const all=it.every(a=>(INV.cnt[invKey(a)]||0)>=a.rep);
     el.innerHTML=`<b>تَقَبَّلَ اللَّهُ</b><p>${all?(INV.mode==="m"?"Tes invocations du matin sont faites. Qu'Allah te protège tout au long de cette journée.":"Tes invocations du soir sont faites. Qu'Allah te protège cette nuit."):"Tu es arrivé au bout de la liste."}</p>`;ivSky.glow(1)}
   else el=ivCard(it[IVI],IVI,it.length);
-  if(old&&dir&&!reduce){old.classList.add(dir>0?"out-l":"out-r");el.classList.add(dir>0?"in-r":"in-l");st.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("in-r","in-l")));setTimeout(()=>old.remove(),560)}
+  if(old&&dir&&!reduce){old.classList.add(dir>0?"out-l":"out-r");el.classList.add(dir>0?"in-r":"in-l");st.appendChild(el);old.style.pointerEvents="none";requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("in-r","in-l")));ivShow.t=setTimeout(()=>{if(old.parentNode&&old!==st.lastElementChild)old.remove()},520)}
   else{st.innerHTML="";st.appendChild(el)}
   $("ivs-pos").textContent=IVI<it.length?`${IVI+1} / ${it.length}`:"Terminé";$("ivs-prev").disabled=IVI===0;$("ivs-next").disabled=IVI>=it.length;ivDots()}
 $("ivs-prev").onclick=()=>{ivStopAudio();ivShow(-1)};$("ivs-next").onclick=()=>{ivStopAudio();ivShow(1)};
@@ -2507,26 +2513,36 @@ async function tvClip(key,onEnd,isOn){const ix=await tvIdx(),c=ix[key];if(!c)thr
   if(TVA.dataset.f!==f){TVA.src=src;TVA.dataset.f=f;await new Promise((r,j)=>{TVA.onloadedmetadata=r;TVA.onerror=j;TVA.load()})}
   TVA.currentTime=c[1];TVA.ontimeupdate=()=>{if(TVA.currentTime>=c[2]){TVA.ontimeupdate=null;TVA.pause();onEnd()}};await TVA.play()}
 function tvStop(){TVA.pause();TVA.ontimeupdate=null;if(tvBtn){tvBtn.classList.remove("on");if(tvLbl)tvBtn.textContent=tvLbl}tvBtn=null}
-async function tvPlay(list,btn,lbl){if(tvBtn===btn){tvStop();return}tvStop();try{speechSynthesis.cancel()}catch(e){}
+async function tvPlay(list,btn,lbl){if(tvBtn===btn){tvStop();return}hush("tv");tvStop();try{speechSynthesis.cancel()}catch(e){}
   tvBtn=btn;tvLbl=lbl||"";btn.classList.add("on");if(lbl)btn.textContent="❚❚ Pause";let k=0;const on=()=>tvBtn===btn;
   const next=async()=>{if(!on())return;if(k>=list.length){tvStop();return}try{await tvClip(list[k++],next,on)}catch(e){tvStop()}};await next()}
 // lire un texte français avec la voix téléchargée du téléphone, phrase par phrase
 let SPK=null;
 function spkStop(){if(SPK){try{speechSynthesis.cancel()}catch(e){}if(SPK.btn){SPK.btn.classList.remove("on");if(SPK.lbl)SPK.btn.textContent=SPK.lbl}SPK=null}}
-function spkFr(text,btn,lbl){if(SPK&&SPK.btn===btn){spkStop();return}spkStop();tvStop();if(!("speechSynthesis" in window))return;
+function spkFr(text,btn,lbl){if(SPK&&SPK.btn===btn){spkStop();return}hush("spk");spkStop();tvStop();if(!("speechSynthesis" in window))return;
   const me=SPK={btn,lbl};btn.classList.add("on");if(lbl)btn.textContent="❚❚ Pause";
   const parts=text.match(/[^.!?…;]+[.!?…;]*\s*/g)||[text],vo=frVoice();try{speechSynthesis.cancel()}catch(e){}
   parts.forEach((t,k)=>{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(vo)u.voice=vo;u.rate=Math.min(2,.95*(SET.rate||1));if(k===parts.length-1)u.onend=()=>{if(SPK===me)spkStop()};speechSynthesis.speak(u)})}
 // texte lu : l'explication seule, sans les références de sourate ni les détails entre crochets
 function nameSpeech(n){const g=n.g!==undefined?SAADI[n.g]:null;let t=g?g.text:n.pr?n.pr.fr:n.fr||"";
   t=t.replace(/﴿\s*[^﴾﴿]*?\bv\.\s*\d+(?:\s*[-–]\s*\d+)?\s*[;.,]?/g,". ").replace(/[﴾﴿]/g,"").replace(/\([^)]*\)/g,"").replace(/ﷺ/g,"").replace(/\s+/g," ").replace(/\s*\.\s*\./g,".").trim();return t}
+// un seul son à la fois : tout ce qui joue s'arrête quand un autre son démarre
+function hush(keep){try{
+  if(keep!=="quran"&&typeof LR!=="undefined"&&LR.playing)lrPause();
+  if(keep!=="quran"&&typeof TAFR!=="undefined"&&TAFR.on)tafStop();
+  if(keep!=="inv"&&typeof ivStopAudio==="function")ivStopAudio();
+  if(keep!=="tv"&&typeof tvStop==="function")tvStop();
+  if(keep!=="spk"&&typeof spkStop==="function")spkStop();
+  if(keep!=="na"&&typeof NA!=="undefined"&&NA.on)naStop();
+  if(keep!=="quran"&&keep!=="spk"&&keep!=="na"&&keep!=="name"&&keep!=="inv")try{speechSynthesis.cancel()}catch(e){}
+}catch(e){}}
 const IVAR_S=new Set(["mulk","bika","fitra"]),IV_S=new Set(["bika", "fitra", "mulk"]),IV_W=new Set(["adad", "afiya", "bism", "ghayb", "hasbi", "hayy", "kursi", "qul", "rida", "sayyid", "tahlil", "tammat", "tasbih"]),NA_X=new Set([65,66]);
 function frMale(){return frVoice()}
 const IVA=new Audio();let ivBtn=null,ivEnd=0;
 function ivStopAudio(){IVA.pause();if(!tvBtn){TVA.pause();TVA.ontimeupdate=null}IVA.onended=null;IVA.ontimeupdate=null;try{speechSynthesis.cancel()}catch(e){}if(ivBtn)ivBtn.classList.remove("on");ivBtn=null}
 async function ivBlob(u){const r=await fetch(u);if(!r.ok)throw 0;return URL.createObjectURL(await r.blob())}
 async function ivListen(a,ar,btn){
-  if(ivBtn===btn){ivStopAudio();return}ivStopAudio();ivBtn=btn;btn.classList.add("on");
+  if(ivBtn===btn){ivStopAudio();return}hush("inv");ivStopAudio();ivBtn=btn;btn.classList.add("on");
   const mine=()=>ivBtn===btn;tvStop();
   try{
     if(IVTAB==="fr"&&SET.frv!=="tel"){const k=INV.mode==="s"&&IV_S.has(a.id)?"s":"m";await tvClip(`inv/${a.id}_${k}`,()=>{if(mine())ivStopAudio()},mine);return}
