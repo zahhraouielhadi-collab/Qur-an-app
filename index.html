@@ -800,6 +800,22 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5}
 @keyframes lrUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .sepia .lr-name{color:#7a5a1a;text-shadow:none}.sepia .lr-tr{color:#2b2218}.sepia .lr-mean,.sepia .lr-num,.sepia .lr-head small{color:#86775c}.sepia .lr-facts span{color:#2b2218;border-color:rgba(138,100,32,.4)}.sepia .lr-facts b{color:#7a5a1a}
 @media (prefers-reduced-motion:reduce){.som.anim .som-list li,.som.anim .som-n svg,.lr.enter *,.lr.enter *::after{animation:none!important}}
+/* sommaire : noir pailleté d'or, doré lumineux, touche de bleu électrique */
+body:not(.sepia) .som{background:radial-gradient(120% 70% at 50% 18%,#0f1630 0%,#080a14 50%,#030407 100%)!important}body:not(.sepia) .som::before{background:radial-gradient(70% 22% at 50% 0%,rgba(47,107,255,.22),transparent)!important}
+body:not(.sepia) #somdust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}body:not(.sepia) .som>*:not(#somdust){position:relative;z-index:1}
+body:not(.sepia) .som-top{padding-top:16px}body:not(.sepia) .som-h{gap:0}
+body:not(.sepia) .som-cart{border:0!important;background:none!important;color:#f0d38a!important;padding:0!important;font-size:32px!important;text-shadow:0 0 16px rgba(240,200,110,.55)}
+body:not(.sepia) .som-h .ov-eyebrow{font:500 12px -apple-system,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#8d8f97!important}
+body:not(.sepia) .som-search input{font:400 16px -apple-system,system-ui,sans-serif!important;background:rgba(10,14,30,.7)!important;border:1px solid rgba(47,107,255,.55)!important;border-radius:14px!important;padding:11px 14px!important;box-shadow:0 0 16px -6px rgba(47,107,255,.8)}
+body:not(.sepia) .som-list{padding:0 16px 40px!important}
+body:not(.sepia) .som-row{grid-template-columns:40px minmax(0,1fr) auto!important;padding:15px 4px!important;border:0!important;background:none!important;position:relative!important}
+body:not(.sepia) .som-row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(227,193,120,.45) 30%,rgba(227,193,120,.45) 70%,transparent)}
+body:not(.sepia) .som-row.cur::before{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:3px;border-radius:3px;background:#2f6bff;box-shadow:0 0 12px #2f6bff,0 0 2px #9fc0ff}
+body:not(.sepia) .som-row.cur{background:linear-gradient(90deg,rgba(47,107,255,.12),transparent 60%)!important}
+body:not(.sepia) .som-n svg{display:none}body:not(.sepia) .som-n b{font:600 15px -apple-system,system-ui,sans-serif!important;background:linear-gradient(180deg,#fff1c4,#c9953f);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-variant-numeric:tabular-nums}
+body:not(.sepia) .som-tr{font:600 17px -apple-system,system-ui,sans-serif!important;color:#f4f1ea}
+body:not(.sepia) .som-fr{font:400 13px -apple-system,system-ui,sans-serif!important;color:#8d8f97!important}
+body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-shadow:0 0 14px rgba(240,200,110,.45);padding:0 4px}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
@@ -1006,6 +1022,7 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5}
   <!-- mode lecture : récitation suivie mot à mot, arabe ou français -->
   <!-- sommaire : les 114 sourates -->
   <div id="som" class="som" hidden>
+    <canvas id="somdust" aria-hidden="true"></canvas>
     <div class="som-top">
       <button class="ov-back" id="som-back" aria-label="Fermer le Coran">←</button>
       <div class="som-h"><span class="som-cart">فهرس السور</span><span class="ov-eyebrow">Sommaire · 114 sourates</span></div>
@@ -2044,7 +2061,7 @@ function somRender(q=""){
   const ar=q.replace(/[ً-ٰٟۖ-ۭ]/g,"");
   $("som-list").innerHTML=SOM.map((m,i)=>[m,i+1]).filter(([m,n])=>!q.trim()||String(n)===q.trim()||(nq&&(strip(m[1]).includes(nq)||strip(m[2]).includes(nq)))||(ar.trim()&&/[\u0600-\u06FF]/.test(ar)&&m[0].replace(/[ً-ٰٟ]/g,"").includes(ar.trim()))).map(([m,n],k)=>
     `<li style="--i:${Math.min(k,14)}"><button class="som-row${n===CUR.n?" cur":""}" data-n="${n}"><span class="som-n"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5.3 5.3H33v7.4l5.3 5.3-5.3 5.3v7.4h-7.7L20 38l-5.3-5.3H7v-7.4L1.7 20 7 14.7V7.3h7.7z"/></svg><b>${n}</b></span>
-    <span class="som-t"><span class="som-tr">${m[1]}</span><span class="som-fr">${m[2]} · ${m[3]} versets · ${m[4]?"mecquoise":"médinoise"}${m[5]?' · <i class="som-au">récitation</i>':""}</span></span>
+    <span class="som-t"><span class="som-tr">${m[1]}</span><span class="som-fr">${m[2]} · ${m[3]} versets · ${m[4]?"mecquoise":"médinoise"}</span></span>
     <span class="som-ar">${m[0]}</span></button></li>`).join("")||`<li class="som-empty">Aucune sourate ne correspond.</li>`;
   $("som-list").querySelectorAll(".som-row").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n))}
 /* ---------- marque-pages : position gardée automatiquement + marque-pages posés à la main ---------- */
@@ -2069,7 +2086,14 @@ function resumeRender(){const el=$("som-resume"),pos=store.get("coran-pos",null)
   el.innerHTML=h;el.hidden=!h;
   el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n,+b.dataset.v));
   el.querySelectorAll(".som-bm-x").forEach(b=>b.onclick=()=>{BM.splice(+b.dataset.i,1);store.set("coran-mp",BM);resumeRender()})}
-function somOpen(){resumeRender();$("som").hidden=false;const so=$("som");so.classList.remove("anim");void so.offsetWidth;so.classList.add("anim");clearTimeout(so._a);so._a=setTimeout(()=>so.classList.remove("anim"),1800);document.body.style.overflow="hidden";somRender($("som-q").value);
+function somDust(){const cv=$("somdust");if(!cv||cv._on)return;cv._on=1;const c=cv.getContext("2d");let w=0,h=0;
+  const P=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.5,s:.2+Math.random()*.8,p:Math.random()*6}));
+  (function f(ms){if($("som").hidden||document.body.classList.contains("sepia")){cv._on=0;return}
+    const d=Math.min(2,devicePixelRatio||1);if(cv.clientWidth!==w||cv.clientHeight!==h){w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d}
+    c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);const t=ms/1000;
+    P.forEach(q=>{if(!reduce){q.y-=.00045*q.s;if(q.y<-.02){q.y=1.02;q.x=Math.random()}}c.fillStyle=`rgba(255,226,160,${.2+.45*(.5+.5*Math.sin(t*1.3+q.p))})`;c.beginPath();c.arc(q.x*w+Math.sin(t*.5+q.p)*8,q.y*h,q.r,0,7);c.fill()});
+    requestAnimationFrame(f)})(performance.now())}
+function somOpen(){resumeRender();$("som").hidden=false;somDust();const so=$("som");so.classList.remove("anim");void so.offsetWidth;so.classList.add("anim");clearTimeout(so._a);so._a=setTimeout(()=>so.classList.remove("anim"),1800);document.body.style.overflow="hidden";somRender($("som-q").value);
   requestAnimationFrame(()=>{const c=document.querySelector(".som-row.cur");if(c)c.scrollIntoView({block:"center"})})}
 function somClose(){$("som").hidden=true;document.body.style.overflow="";goView("v-book")}
 function lrOpen(){$("lr").hidden=false;document.body.style.overflow="hidden";lrRender();requestAnimationFrame(()=>lrSet(LR.v,LR.w,true))}
