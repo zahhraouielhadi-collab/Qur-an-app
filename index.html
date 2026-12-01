@@ -784,8 +784,8 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5}
 .lr-name span{display:inline-block;position:relative;padding:0 .12em}
 .lr-tr{margin:0;font:400 26px/1.15 Newsreader,Georgia,serif;color:#f3f1ec}
 .lr-mean{margin:4px 0 0;font:italic 400 17px Newsreader,Georgia,serif;color:#b9b6ad}
-.lr-facts{display:flex;justify-content:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
-.lr-facts span{font:500 13px -apple-system,system-ui,sans-serif;color:#d9d3c2;border:1px solid rgba(227,201,138,.35);border-radius:999px;padding:6px 12px}
+.lr-facts{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 0;font:500 14px -apple-system,system-ui,sans-serif;color:#d9d3c2}
+.lr-facts span+span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#e8c77e;margin-right:10px;vertical-align:middle}
 .lr-facts b{color:#e8c77e;font-weight:600}
 .lr-head small{margin-top:14px;font:500 12px -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#8d8f97}
 .lr.enter .lr-name span{animation:penW 1.5s cubic-bezier(.45,0,.2,1) .15s both}
@@ -1806,7 +1806,7 @@ function tafSay2(i){if(!TAFR.on)return;if(i>=MUSHAF.length){tafStop();return}TAF
 function lrRenderTaf(){
   const sw=t=>String(t).replace(/ﷺ/g,'<span class="saw">ﷺ</span>');
   const sm=SOM[CUR.n-1];
-  $("lr-body").innerHTML=`<div class="lr-head"><p class="lr-name" lang="ar"><span>${sm[0]}</span></p><p class="lr-tr">${sm[1]}</p><p class="lr-mean">${sm[2]}</p><div class="lr-facts"><span><b>${MUSHAF.length}</b> versets</span><span>${sm[4]?"Révélée à La Mecque":"Révélée à Médine"}</span></div><small>touche un mot pour son sens · touche le numéro pour le tafsir</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
+  $("lr-body").innerHTML=`<div class="lr-head"><p class="lr-name" lang="ar"><span>${sm[0]}</span></p><p class="lr-tr">${sm[1]}</p><p class="lr-mean">${sm[2]}</p><p class="lr-facts"><span><b>${MUSHAF.length}</b> versets</span><span>${sm[4]?"mecquoise":"médinoise"}</span></p><small>touche un mot pour son sens · touche le numéro pour le tafsir</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
     const t=TAFSIR[i]||[];
     return `<article class="lv tv" data-v="${i}"><span class="ref">${CUR.n}:${i+1}</span>
       <p class="tv-ar">${v} <span class="ay" data-v="${i}" role="button" tabindex="0">﴿${arNum(i+1)}﴾</span></p>
@@ -1819,7 +1819,7 @@ function lrRenderTaf(){
 function lrRender(){
   if(LR.lang==="taf")return lrRenderTaf();
   const sm=SOM[CUR.n-1];
-  $("lr-body").innerHTML=`<div class="lr-head"><p class="lr-name" lang="ar"><span>${sm[0]}</span></p><p class="lr-tr">${sm[1]}</p><p class="lr-mean">${sm[2]}</p><div class="lr-facts"><span><b>${MUSHAF.length}</b> versets</span><span>${sm[4]?"Révélée à La Mecque":"Révélée à Médine"}</span></div><small>touche un mot pour son sens · touche le numéro pour le tafsir</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
+  $("lr-body").innerHTML=`<div class="lr-head"><p class="lr-name" lang="ar"><span>${sm[0]}</span></p><p class="lr-tr">${sm[1]}</p><p class="lr-mean">${sm[2]}</p><p class="lr-facts"><span><b>${MUSHAF.length}</b> versets</span><span>${sm[4]?"mecquoise":"médinoise"}</span></p><small>touche un mot pour son sens · touche le numéro pour le tafsir</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
     const ws=lrWords(i);
     const txt=ws.length?ws.map((w,k)=>`<span class="lw" tabindex="0" data-v="${i}" data-w="${k}">${w}</span>`).join(" "):"Traduction à insérer";
     const end=LR.lang==="ar"?` <span class="ay" data-v="${i}" role="button" tabindex="0">﴿${arNum(i+1)}﴾</span>`:"";
