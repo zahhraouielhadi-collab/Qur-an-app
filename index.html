@@ -17,7 +17,7 @@
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Marcellus&family=Aref+Ruqaa:wght@400;700&family=Amiri:wght@400;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <style>
 /* Layout : une colonne façon écran de téléphone, verset en haut, scène animée au centre, fiches du mot en bas */
 :root{
@@ -889,6 +889,12 @@ body:not(.sepia) .nall .na-ar{font-size:30px;line-height:1.6;color:#f0d38a;text-
 body:not(.sepia) .nall .na.cur .na-ar{color:#fff1c4;text-shadow:0 0 18px rgba(240,205,130,.7)}
 body:not(.sepia) .nall .na-more{font:500 12px -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#c9a95c;padding:4px 0 0;justify-self:end}
 body:not(.sepia) .nall .na-you{font:500 12px -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+/* titres et noms : police gravée Marcellus partout ; petits textes en police de l'iPhone */
+html:not(#_) body .hr-title,html:not(#_) body .som-tr,html:not(#_) body .na-tr,html:not(#_) body .nm-sel-tr,html:not(#_) body .lr-tr,html:not(#_) body .set-h,html:not(#_) body .inv-h,html:not(#_) body .surah-title,html:not(#_) body .ov-gloss h2,html:not(#_) body .ov-final p,html:not(#_) body .nm-btn{font-family:Marcellus,"Newsreader",Georgia,serif!important;font-weight:400!important;letter-spacing:.01em!important}
+html:not(#_) body .som-tr,html:not(#_) body .na-tr,html:not(#_) body .nm-sel-tr{font-size:18.5px!important}
+html:not(#_) body .hr-title{font-size:32px!important;color:#f4e6c4}
+html:not(#_) body .nm-sel-tr{color:#f4e6c4!important}
+html:not(#_) body .ov-gloss h2 em,html:not(#_) body .ov-final p em{font-family:inherit}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
