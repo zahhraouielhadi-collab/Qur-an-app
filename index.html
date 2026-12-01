@@ -839,6 +839,18 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
 .nm-h2{margin:26px 0 10px;font:600 13px -apple-system,system-ui,sans-serif;color:#8d8f97}
 #name-list .search{border:1px solid rgba(47,107,255,.55);box-shadow:0 0 16px -6px rgba(47,107,255,.8);border-radius:14px}
 @media (prefers-reduced-motion:reduce){.nm-sel-ar.pen span,.nm-sel-ar.pen span::after{animation:none}}
+/* 99 noms : déroulé horizontal à la place de la grande liste */
+#name-list #grid{display:none}
+.nm-rollw{position:relative;margin:18px calc(-1*max(16px,env(safe-area-inset-left,0px))) 0}
+.nm-rollw::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:96px;margin-left:-48px;border-radius:18px;border:1px solid rgba(240,211,138,.55);box-shadow:0 0 18px -6px rgba(240,200,110,.7),inset 0 0 18px -8px rgba(47,107,255,.8);pointer-events:none}
+.nm-roll{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px calc(50% - 46px);scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.nm-roll::-webkit-scrollbar{display:none}
+.nm-it{flex:none;width:92px;scroll-snap-align:center;border:0;background:none;cursor:pointer;display:grid;justify-items:center;gap:0;padding:4px 0;color:#8d8f97;transition:transform .3s,color .3s,opacity .3s;opacity:.55}
+.nm-it b{font:400 24px/1.7 "Amiri Quran","Amiri",serif;color:#cdb47a}
+.nm-it span{font:500 11px -apple-system,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+.nm-it.near,.nm-it.on{opacity:1;transform:scale(1.08)}
+.nm-it.on b{color:#fff1c4;text-shadow:0 0 14px rgba(240,200,110,.7)}.nm-it.on span{color:#f4f1ea}
+.nm-q{margin-top:16px}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
@@ -1196,10 +1208,9 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
       <div class="nm-top"><h2 class="nm-h" lang="ar">أسماء الله الحسنى</h2><p class="nm-sub">Les 99 noms d'Allah · touche un nom · fais tourner du doigt</p></div>
       <div class="nm-stage"><canvas id="sky" aria-label="Sphère des 99 noms : touche un nom pour le choisir"></canvas></div>
       <div class="nm-sel" id="nm-sel"><div class="nm-sel-ar" id="nm-sel-ar" lang="ar"></div><div class="nm-sel-tr" id="nm-sel-tr"></div><div class="nm-sel-fr" id="nm-sel-fr"></div><button class="nm-sel-go" id="nm-sel-go">Voir le nom et son explication</button></div>
+      <div class="nm-rollw"><div class="nm-roll" id="nm-roll" aria-label="Les 99 noms : fais glisser pour choisir"></div></div>
+      <input id="q" class="search nm-q" type="search" placeholder="Chercher un nom (ex. Rahîm, ٱلرَّحِيم)" autocomplete="off">
       <div class="nm-seg"><button id="na-read">Lire les 99 noms</button><button class="g" id="na-listen">▶ Écouter</button></div>
-      <p class="nm-h2">Tous les noms</p>
-      <input id="q" class="search" type="search" placeholder="Chercher un nom (ex. Rahîm, ٱلرَّحِيم)" autocomplete="off">
-      <div style="height:12px"></div>
       <div class="names" id="grid"></div>
     </div>
     <div id="name-detail" hidden>
@@ -2180,7 +2191,7 @@ const sky=(()=>{
   function pr(v,R){const f=3.4,k=f/(f-v.z);return {x:w/2+v.x*R*k,y:h*.5+v.y*R*k,k}}
   function sel(i,write){SEL=i;const n=NAMES[i],a=$("nm-sel-ar"),box=$("nm-sel");a.innerHTML=`<span>${n.ar}</span>`;$("nm-sel-tr").textContent=n.tr;$("nm-sel-fr").textContent=n.fr||"";
     if(write&&!reduce){a.classList.remove("pen");box.classList.add("sw");void a.offsetWidth;a.classList.add("pen");requestAnimationFrame(()=>box.classList.remove("sw"))}}
-  function pick(i){sel(i,true);if(i===AL){WAVE={t:performance.now(),c:true};return}WAVE={t:performance.now()};const p=SP.find(o=>o.i===i);if(!p||reduce)return;const rr=Math.hypot(p.x,p.z);tyaw=Math.atan2(-p.x,p.z);
+  function pick(i,fromRoll){sel(i,true);if(!fromRoll&&window.nmRollTo)nmRollTo(i);if(i===AL){WAVE={t:performance.now(),c:true};return}WAVE={t:performance.now()};const p=SP.find(o=>o.i===i);if(!p||reduce)return;const rr=Math.hypot(p.x,p.z);tyaw=Math.atan2(-p.x,p.z);
     const phi=Math.atan2(rr,p.y),A=Math.acos(.45);const cands=[A-phi,-A-phi].map(x=>Math.atan2(Math.sin(x),Math.cos(x))).filter(x=>p.y*Math.sin(x)+rr*Math.cos(x)>0);
     tpitch=cands.length?cands.sort((a,b)=>Math.abs(a)-Math.abs(b))[0]:pitch}
   function frame(ms){
@@ -2222,7 +2233,7 @@ const sky=(()=>{
   $("nm-sel-go").onclick=()=>openName(SEL);
   sel(SEL,false);
   addEventListener("resize",()=>{if(w)size()});
-  return {start(){size();requestAnimationFrame(frame)},pick,proj:()=>proj};
+  return {start(){size();requestAnimationFrame(frame);if(window.nmRollTo)setTimeout(()=>nmRollTo(SEL,true),50)},pick,proj:()=>proj,sel:()=>SEL};
 })();
 
 /* nom en grand : la lumière suit le doigt, un toucher fait vibrer le nom, un glissement change de nom */
@@ -2307,7 +2318,20 @@ const strip=s=>s.normalize("NFD").replace(/[̀-ًͯ-ٰٟ']/g,"").toLowerCase();
 document.getElementById("q").addEventListener("input",e=>{
   const q=strip(e.target.value.trim());
   grid.querySelectorAll(".name").forEach(b=>b.hidden=q&&!strip(b.dataset.q).includes(q));
+  if(q){const k=NAMES.findIndex(n=>strip((n.tr+" "+n.plain+" "+(n.fr||"")).toLowerCase()).includes(q));if(k>=0&&k!==sky.sel())sky.pick(k)}
 });
+/* déroulé des noms : on fait glisser, le nom au centre est choisi et la sphère tourne vers lui */
+(function(){const roll=document.getElementById("nm-roll");if(!roll)return;
+  roll.innerHTML=NAMES.map((n,i)=>`<button class="nm-it" data-i="${i}"><b lang="ar">${n.ar}</b><span>${n.tr}</span></button>`).join("");
+  const items=[...roll.children];let quiet=0,tm=0;
+  const mark=i=>items.forEach(b=>b.classList.toggle("on",+b.dataset.i===i));
+  window.nmRollTo=(i,instant)=>{const b=items[i];if(!b)return;quiet=performance.now();mark(i);roll.scrollTo({left:b.offsetLeft-(roll.clientWidth-b.offsetWidth)/2,behavior:instant||reduce?"auto":"smooth"})};
+  const centered=()=>{const mid=roll.scrollLeft+roll.clientWidth/2;let best=0,bd=1e9;items.forEach((b,k)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<bd){bd=d;best=k}});return best};
+  roll.addEventListener("scroll",()=>{clearTimeout(tm);const k=centered();items.forEach((b,j)=>b.classList.toggle("near",j===k));
+    tm=setTimeout(()=>{if(performance.now()-quiet<700)return;const k2=centered();if(k2!==sky.sel()){mark(k2);sky.pick(k2,true)}},140)},{passive:true});
+  items.forEach((b,k)=>b.onclick=()=>{if(k===sky.sel())openName(k);else{sky.pick(k,true);nmRollTo(k)}});
+  mark(sky.sel());
+})();
 
 /* le nom s'écrit sous nos yeux : chaque lettre de droite à gauche, puis les voyelles ; lettres tirées de la police Amiri Quran */
 function nameWrite(el,i){
