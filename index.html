@@ -832,7 +832,10 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
 .nm-sel-tr{font:600 18px -apple-system,system-ui,sans-serif;color:#f4f1ea;transition:opacity .5s .5s}
 .nm-sel-fr{font:400 14px -apple-system,system-ui,sans-serif;color:#8d8f97;margin-top:2px;transition:opacity .5s .5s}
 .nm-sel.sw .nm-sel-tr,.nm-sel.sw .nm-sel-fr{opacity:0;transition:none}
-.nm-sel-go{margin-top:12px;border:1px solid rgba(240,211,138,.6);background:none;color:#f0d38a;font:600 14px -apple-system,system-ui,sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer}
+.nm-sel{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nm-sel-go{display:block;margin-top:8px;font:500 12px -apple-system,system-ui,sans-serif;color:#6f7280}
+.nm-all{display:block;margin:26px auto 8px;border:0;border-radius:999px;padding:14px 30px;font:600 16px -apple-system,system-ui,sans-serif;color:#1a1408;background:linear-gradient(135deg,#f6e2a6,#d7ac55 55%,#f0d38a);box-shadow:0 0 0 1px rgba(255,240,200,.35) inset,0 8px 30px -8px rgba(227,193,120,.55);cursor:pointer}
+.nm-all:active{transform:scale(.97)}
 .nm-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 0}
 .nm-seg button{border:0;border-radius:14px;padding:13px 0;font:600 15px -apple-system,system-ui,sans-serif;color:#f4f1ea;background:rgba(255,255,255,.06);cursor:pointer}
 .nm-seg button.g{background:linear-gradient(135deg,#f6e2a6,#d7ac55 55%,#f0d38a);color:#1a1408}
@@ -1207,10 +1210,9 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
       <!-- 99 noms : titre, sphère immersive, nom choisi, actions, puis la liste -->
       <div class="nm-top"><h2 class="nm-h" lang="ar">أسماء الله الحسنى</h2><p class="nm-sub">Les 99 noms d'Allah · touche un nom · fais tourner du doigt</p></div>
       <div class="nm-stage"><canvas id="sky" aria-label="Sphère des 99 noms : touche un nom pour le choisir"></canvas></div>
-      <div class="nm-sel" id="nm-sel"><div class="nm-sel-ar" id="nm-sel-ar" lang="ar"></div><div class="nm-sel-tr" id="nm-sel-tr"></div><div class="nm-sel-fr" id="nm-sel-fr"></div><button class="nm-sel-go" id="nm-sel-go">Voir le nom et son explication</button></div>
-      <div class="nm-rollw"><div class="nm-roll" id="nm-roll" aria-label="Les 99 noms : fais glisser pour choisir"></div></div>
-      <input id="q" class="search nm-q" type="search" placeholder="Chercher un nom (ex. Rahîm, ٱلرَّحِيم)" autocomplete="off">
-      <div class="nm-seg"><button id="na-read">Lire les 99 noms</button><button class="g" id="na-listen">▶ Écouter</button></div>
+      <div class="nm-sel" id="nm-sel" role="button" tabindex="0" aria-label="Ouvrir la fiche du nom"><div class="nm-sel-ar" id="nm-sel-ar" lang="ar"></div><div class="nm-sel-tr" id="nm-sel-tr"></div><div class="nm-sel-fr" id="nm-sel-fr"></div><span class="nm-sel-go" id="nm-sel-go">Touche le nom pour son explication</span></div>
+      <button class="nm-all" id="na-read">Les 99 noms à la suite</button>
+      <div hidden><button id="na-listen"></button><div class="nm-roll" id="nm-roll"></div><input id="q" type="search"></div>
       <div class="names" id="grid"></div>
     </div>
     <div id="name-detail" hidden>
@@ -2230,7 +2232,7 @@ const sky=(()=>{
   const up=e=>{if(drag&&drag.m<8&&e&&e.clientX!==undefined){const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let best=null,bd=34;
       proj.forEach(o=>{if(o.z<-.1)return;const d=Math.hypot(o.x-x,o.y-y)-(o.big||0);if(d<bd){bd=d;best=o}});if(best)best.i===SEL?openName(best.i):pick(best.i)}drag=null};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",()=>{drag=null});
-  $("nm-sel-go").onclick=()=>openName(SEL);
+  $("nm-sel").onclick=()=>openName(SEL);$("nm-sel").onkeydown=e=>{if(e.key==="Enter")openName(SEL)};
   sel(SEL,false);
   addEventListener("resize",()=>{if(w)size()});
   return {start(){size();requestAnimationFrame(frame);if(window.nmRollTo)setTimeout(()=>nmRollTo(SEL,true),50)},pick,proj:()=>proj,sel:()=>SEL};
