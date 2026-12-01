@@ -772,6 +772,34 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5}
 .hero.day .hv-dust circle{fill:#fff1c9}
 @keyframes hvRise{0%{transform:translateY(20px);opacity:0}20%{opacity:1}100%{transform:translateY(-60px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.hv-corona,.hv-dust circle{animation:none}.hv-d{stroke-dashoffset:0}}
+/* sommaire : arrivée des lignes */
+.som.anim .som-list li{animation:somIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms + .1s)}
+@keyframes somIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.som.anim .som-n svg{animation:somSpin .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*45ms + .1s)}
+@keyframes somSpin{from{transform:rotate(-90deg) scale(.6);opacity:0}to{transform:none;opacity:1}}
+/* entrée d'une sourate : nom écrit à la plume, puis détails, puis versets */
+.lr-head{text-align:center;margin:0 0 30px;padding-top:26px}
+.lr-num{display:block;font:500 12px -apple-system,system-ui,sans-serif;letter-spacing:.04em;color:#9a9ca4}
+.lr-name{margin:4px 0 10px;direction:rtl;font:400 clamp(46px,14vw,64px)/1.85 "Amiri Quran","Amiri",serif;color:#e8c77e;text-shadow:0 0 22px rgba(227,193,120,.35)}
+.lr-name span{display:inline-block;position:relative;padding:0 .12em}
+.lr-tr{margin:0;font:400 26px/1.15 Newsreader,Georgia,serif;color:#f3f1ec}
+.lr-mean{margin:4px 0 0;font:italic 400 17px Newsreader,Georgia,serif;color:#b9b6ad}
+.lr-facts{display:flex;justify-content:center;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.lr-facts span{font:500 13px -apple-system,system-ui,sans-serif;color:#d9d3c2;border:1px solid rgba(227,201,138,.35);border-radius:999px;padding:6px 12px}
+.lr-facts b{color:#e8c77e;font-weight:600}
+.lr-head small{margin-top:14px;font:500 12px -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#8d8f97}
+.lr.enter .lr-name span{animation:penW 1.5s cubic-bezier(.45,0,.2,1) .15s both}
+@keyframes penW{from{clip-path:inset(-20% 0 -20% 100%)}to{clip-path:inset(-20% 0 -20% 0)}}
+.lr.enter .lr-name span::after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff6d8;box-shadow:0 0 14px 6px rgba(255,220,150,.75);animation:penDot 1.5s cubic-bezier(.45,0,.2,1) .15s both}
+@keyframes penDot{0%{right:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{right:100%;opacity:0}}
+.lr.enter .lr-num,.lr.enter .lr-tr,.lr.enter .lr-mean,.lr.enter .lr-facts span,.lr.enter .lr-head small,.lr.enter .lr-basm{animation:lrUp .8s cubic-bezier(.2,.7,.2,1) both}
+.lr.enter .lr-num{animation-delay:0s}.lr.enter .lr-tr{animation-delay:1.25s}.lr.enter .lr-mean{animation-delay:1.45s}
+.lr.enter .lr-facts span:nth-child(1){animation-delay:1.65s}.lr.enter .lr-facts span:nth-child(2){animation-delay:1.8s}
+.lr.enter .lr-head small{animation-delay:2s}.lr.enter .lr-basm{animation-delay:2.1s}
+.lr.enter .lv{animation:lrUp .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,8)*.12s + 2.3s)}
+@keyframes lrUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sepia .lr-name{color:#7a5a1a;text-shadow:none}.sepia .lr-tr{color:#2b2218}.sepia .lr-mean,.sepia .lr-num,.sepia .lr-head small{color:#86775c}.sepia .lr-facts span{color:#2b2218;border-color:rgba(138,100,32,.4)}.sepia .lr-facts b{color:#7a5a1a}
+@media (prefers-reduced-motion:reduce){.som.anim .som-list li,.som.anim .som-n svg,.lr.enter *,.lr.enter *::after{animation:none!important}}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
@@ -1777,7 +1805,8 @@ function tafSay2(i){if(!TAFR.on)return;if(i>=MUSHAF.length){tafStop();return}TAF
     if(k===parts.length-1)u.onend=()=>{if(TAFR.on&&TAFR.i===i)setTimeout(()=>tafSay2(i+1),350)};speechSynthesis.speak(u)})}
 function lrRenderTaf(){
   const sw=t=>String(t).replace(/ﷺ/g,'<span class="saw">ﷺ</span>');
-  $("lr-body").innerHTML=`<div class="lr-head"><span class="cart">سورة ${SOM[CUR.n-1][0]}</span><small>${SOM[CUR.n-1][1]} · ${SOM[CUR.n-1][2]} · tafsir Al-Mukhtasar · verset par verset</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
+  const sm=SOM[CUR.n-1];
+  $("lr-body").innerHTML=`<div class="lr-head"><p class="lr-name" lang="ar"><span>${sm[0]}</span></p><p class="lr-tr">${sm[1]}</p><p class="lr-mean">${sm[2]}</p><div class="lr-facts"><span><b>${MUSHAF.length}</b> versets</span><span>${sm[4]?"Révélée à La Mecque":"Révélée à Médine"}</span></div><small>touche un mot pour son sens · touche le numéro pour le tafsir</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
     const t=TAFSIR[i]||[];
     return `<article class="lv tv" data-v="${i}"><span class="ref">${CUR.n}:${i+1}</span>
       <p class="tv-ar">${v} <span class="ay" data-v="${i}" role="button" tabindex="0">﴿${arNum(i+1)}﴾</span></p>
@@ -1789,11 +1818,12 @@ function lrRenderTaf(){
   lrSet(LR.v,0,false)}
 function lrRender(){
   if(LR.lang==="taf")return lrRenderTaf();
-  $("lr-body").innerHTML=`<div class="lr-head"><span class="cart">سورة ${SOM[CUR.n-1][0]}</span><small>${SOM[CUR.n-1][1]} · ${SOM[CUR.n-1][2]} · ${MUSHAF.length} versets · touche un mot pour son sens, 1:1 pour le tafsir</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
+  const sm=SOM[CUR.n-1];
+  $("lr-body").innerHTML=`<div class="lr-head"><p class="lr-name" lang="ar"><span>${sm[0]}</span></p><p class="lr-tr">${sm[1]}</p><p class="lr-mean">${sm[2]}</p><div class="lr-facts"><span><b>${MUSHAF.length}</b> versets</span><span>${sm[4]?"Révélée à La Mecque":"Révélée à Médine"}</span></div><small>touche un mot pour son sens · touche le numéro pour le tafsir</small>${CUR.n!==1&&CUR.n!==9?`<p class="lr-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>`:""}</div>`+MUSHAF.map((v,i)=>{
     const ws=lrWords(i);
     const txt=ws.length?ws.map((w,k)=>`<span class="lw" tabindex="0" data-v="${i}" data-w="${k}">${w}</span>`).join(" "):"Traduction à insérer";
     const end=LR.lang==="ar"?` <span class="ay" data-v="${i}" role="button" tabindex="0">﴿${arNum(i+1)}﴾</span>`:"";
-    return `<p class="lv ${LR.lang}" data-v="${i}"><span class="ref">${CUR.n}:${i+1}</span><span class="txt ${ws.length?"":"empty"}">${txt}${end}</span></p>`;
+    return `<p class="lv ${LR.lang}" data-v="${i}"${i<8?` style="--i:${i}"`:""}><span class="ref">${CUR.n}:${i+1}</span><span class="txt ${ws.length?"":"empty"}">${txt}${end}</span></p>`;
   }).join("");
   $("lr-body").querySelectorAll(".ay").forEach(el=>{el.onclick=()=>{lrPause();lrClose(false);vIdx=+el.dataset.v;openOv()}});
   $("lr-body").querySelectorAll(".lv .ref").forEach(el=>{el.setAttribute("role","button");el.onclick=()=>lrTafsir(+el.closest(".lv").dataset.v)});
@@ -2005,14 +2035,15 @@ async function openSurah(n,v0=0){
   try{await loadSurah(n)}catch(e){if(li)li.classList.remove("busy");return}
   LR.v=0;LR.w=0;LR.audioOk={};if(LR.audio){LR.audio.pause();LR.audio.removeAttribute("src");delete LR.audio.dataset.src}
   $("som").hidden=true;if(li)li.classList.remove("busy");lrLang(LR.lang);lrOpen();$("lr-scroll").scrollTop=0;
+  {const lr=$("lr");lr.classList.remove("enter");void lr.offsetWidth;lr.classList.add("enter");clearTimeout(lr._e);lr._e=setTimeout(()=>lr.classList.remove("enter"),4200)}
   if(v0>0)requestAnimationFrame(()=>{lrSet(Math.min(v0,MUSHAF.length-1),0,false);const cur=document.querySelector(`.lv[data-v="${LR.v}"]`),sc=$("lr-scroll");if(cur)sc.scrollTop=cur.offsetTop-sc.clientHeight*.3});
   posSave()}
 function somRender(q=""){
   const strip=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"").replace(/^(adh|ash|al|an|ar|as|at|ad|az)(?=..)/,"");
   const nq=strip(q);
   const ar=q.replace(/[ً-ٰٟۖ-ۭ]/g,"");
-  $("som-list").innerHTML=SOM.map((m,i)=>[m,i+1]).filter(([m,n])=>!q.trim()||String(n)===q.trim()||(nq&&(strip(m[1]).includes(nq)||strip(m[2]).includes(nq)))||(ar.trim()&&/[\u0600-\u06FF]/.test(ar)&&m[0].replace(/[ً-ٰٟ]/g,"").includes(ar.trim()))).map(([m,n])=>
-    `<li><button class="som-row${n===CUR.n?" cur":""}" data-n="${n}"><span class="som-n"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5.3 5.3H33v7.4l5.3 5.3-5.3 5.3v7.4h-7.7L20 38l-5.3-5.3H7v-7.4L1.7 20 7 14.7V7.3h7.7z"/></svg><b>${n}</b></span>
+  $("som-list").innerHTML=SOM.map((m,i)=>[m,i+1]).filter(([m,n])=>!q.trim()||String(n)===q.trim()||(nq&&(strip(m[1]).includes(nq)||strip(m[2]).includes(nq)))||(ar.trim()&&/[\u0600-\u06FF]/.test(ar)&&m[0].replace(/[ً-ٰٟ]/g,"").includes(ar.trim()))).map(([m,n],k)=>
+    `<li style="--i:${Math.min(k,14)}"><button class="som-row${n===CUR.n?" cur":""}" data-n="${n}"><span class="som-n"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2l5.3 5.3H33v7.4l5.3 5.3-5.3 5.3v7.4h-7.7L20 38l-5.3-5.3H7v-7.4L1.7 20 7 14.7V7.3h7.7z"/></svg><b>${n}</b></span>
     <span class="som-t"><span class="som-tr">${m[1]}</span><span class="som-fr">${m[2]} · ${m[3]} versets · ${m[4]?"mecquoise":"médinoise"}${m[5]?' · <i class="som-au">récitation</i>':""}</span></span>
     <span class="som-ar">${m[0]}</span></button></li>`).join("")||`<li class="som-empty">Aucune sourate ne correspond.</li>`;
   $("som-list").querySelectorAll(".som-row").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n))}
@@ -2038,7 +2069,7 @@ function resumeRender(){const el=$("som-resume"),pos=store.get("coran-pos",null)
   el.innerHTML=h;el.hidden=!h;
   el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n,+b.dataset.v));
   el.querySelectorAll(".som-bm-x").forEach(b=>b.onclick=()=>{BM.splice(+b.dataset.i,1);store.set("coran-mp",BM);resumeRender()})}
-function somOpen(){resumeRender();$("som").hidden=false;document.body.style.overflow="hidden";somRender($("som-q").value);
+function somOpen(){resumeRender();$("som").hidden=false;const so=$("som");so.classList.remove("anim");void so.offsetWidth;so.classList.add("anim");clearTimeout(so._a);so._a=setTimeout(()=>so.classList.remove("anim"),1800);document.body.style.overflow="hidden";somRender($("som-q").value);
   requestAnimationFrame(()=>{const c=document.querySelector(".som-row.cur");if(c)c.scrollIntoView({block:"center"})})}
 function somClose(){$("som").hidden=true;document.body.style.overflow="";goView("v-book")}
 function lrOpen(){$("lr").hidden=false;document.body.style.overflow="hidden";lrRender();requestAnimationFrame(()=>lrSet(LR.v,LR.w,true))}
