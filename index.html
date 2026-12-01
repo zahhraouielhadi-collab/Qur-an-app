@@ -854,6 +854,15 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
 .nm-it.near,.nm-it.on{opacity:1;transform:scale(1.08)}
 .nm-it.on b{color:#fff1c4;text-shadow:0 0 14px rgba(240,200,110,.7)}.nm-it.on span{color:#f4f1ea}
 .nm-q{margin-top:16px}
+/* 99 noms : la sphère sur toute la page, le nom en bas */
+#name-list{position:relative;height:calc(100svh - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:520px;overflow:hidden;margin:-12px calc(-1*max(16px,env(safe-area-inset-left,0px))) 0}
+#name-list .nm-stage{position:absolute;inset:0;height:auto;margin:0;-webkit-mask:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+#name-list .nm-top{position:absolute;z-index:2;left:0;right:0;top:10px;pointer-events:none}
+#name-list .nm-sel{position:absolute;z-index:2;left:16px;right:16px;bottom:62px;margin:0}
+#name-list .nm-sel-ar{font-size:40px;line-height:1.8}
+#name-list .nm-all{position:absolute;z-index:2;left:50%;bottom:8px;transform:translateX(-50%);margin:0;padding:11px 24px;font-size:15px;background:rgba(10,14,30,.55);color:#f0d38a;border:1px solid rgba(240,211,138,.6);box-shadow:0 0 18px -6px rgba(240,200,110,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#name-list .nm-all:active{transform:translateX(-50%) scale(.97)}
+#name-list .nm-sel-go{margin-top:4px}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
@@ -1211,7 +1220,7 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
       <div class="nm-top"><h2 class="nm-h" lang="ar">أسماء الله الحسنى</h2><p class="nm-sub">Les 99 noms d'Allah · touche un nom · fais tourner du doigt</p></div>
       <div class="nm-stage"><canvas id="sky" aria-label="Sphère des 99 noms : touche un nom pour le choisir"></canvas></div>
       <div class="nm-sel" id="nm-sel" role="button" tabindex="0" aria-label="Ouvrir la fiche du nom"><div class="nm-sel-ar" id="nm-sel-ar" lang="ar"></div><div class="nm-sel-tr" id="nm-sel-tr"></div><div class="nm-sel-fr" id="nm-sel-fr"></div><span class="nm-sel-go" id="nm-sel-go">Touche le nom pour son explication</span></div>
-      <button class="nm-all" id="na-read">Les 99 noms à la suite</button>
+      <button class="nm-all" id="na-read">Voir les 99 noms</button>
       <div hidden><button id="na-listen"></button><div class="nm-roll" id="nm-roll"></div><input id="q" type="search"></div>
       <div class="names" id="grid"></div>
     </div>
@@ -2186,11 +2195,11 @@ const sky=(()=>{
   const DISK=Array.from({length:1800},()=>{const r=1.28+Math.pow(rnd(),1.6)*.95;return {r,a:rnd()*6.283,s:.35+rnd()*1.1,b:rnd()<.18,l:.25+.75*rnd(),dy:(rnd()-.5)*.03}});
   const STARS=Array.from({length:200},()=>({x:rnd(),y:rnd(),r:.3+rnd()*1.1,p:rnd()*6}));
   const TILT=-.42,ROLL=-.18,FONT='"Amiri Quran","Amiri",serif';
-  let w=0,h=0,yaw=.6,pitch=-.28,tyaw=null,tpitch=null,vy=reduce?0:.0025,vp=0,drag=null,T0=0,WAVE=null,proj=[],shown=false;
+  let CY0=0,w=0,h=0,yaw=.6,pitch=-.28,tyaw=null,tpitch=null,vy=reduce?0:.0025,vp=0,drag=null,T0=0,WAVE=null,proj=[],shown=false;
   const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-Math.pow(1-x,3)};
   function size(){const d=Math.min(2,devicePixelRatio||1);w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0)}
   function rot(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const x=p.x*cy+p.z*sy,z=-p.x*sy+p.z*cy,y=p.y;return {x,y:y*cp-z*sp,z:y*sp+z*cp}}
-  function pr(v,R){const f=3.4,k=f/(f-v.z);return {x:w/2+v.x*R*k,y:h*.5+v.y*R*k,k}}
+  function pr(v,R){const f=3.4,k=f/(f-v.z);return {x:w/2+v.x*R*k,y:CY0+v.y*R*k,k}}
   function sel(i,write){SEL=i;const n=NAMES[i],a=$("nm-sel-ar"),box=$("nm-sel");a.innerHTML=`<span>${n.ar}</span>`;$("nm-sel-tr").textContent=n.tr;$("nm-sel-fr").textContent=n.fr||"";
     if(write&&!reduce){a.classList.remove("pen");box.classList.add("sw");void a.offsetWidth;a.classList.add("pen");requestAnimationFrame(()=>box.classList.remove("sw"))}}
   function pick(i,fromRoll){sel(i,true);if(!fromRoll&&window.nmRollTo)nmRollTo(i);if(i===AL){WAVE={t:performance.now(),c:true};return}WAVE={t:performance.now()};const p=SP.find(o=>o.i===i);if(!p||reduce)return;const rr=Math.hypot(p.x,p.z);tyaw=Math.atan2(-p.x,p.z);
@@ -2198,8 +2207,8 @@ const sky=(()=>{
     tpitch=cands.length?cands.sort((a,b)=>Math.abs(a)-Math.abs(b))[0]:pitch}
   function frame(ms){
     if(cv.offsetParent===null||document.hidden){shown=false;requestAnimationFrame(frame);return}
-    if(!shown){shown=true;T0=ms;size()}if(cv.clientWidth!==w)size();
-    const el=reduce?99:(ms-T0)/1000,t=ms/1000,R=Math.min(w*.4,h*.4);c.clearRect(0,0,w,h);
+    if(!shown){shown=true;T0=ms;size()}if(cv.clientWidth!==w||cv.clientHeight!==h)size();
+    const el=reduce?99:(ms-T0)/1000,t=ms/1000,R=Math.min(w*.44,h*.3);CY0=h*.44;c.clearRect(0,0,w,h);
     [[.25,.3,"47,107,255",.28],[.8,.65,"47,90,220",.18],[.55,.5,"240,200,110",.10]].forEach(([x,y,col,a])=>{const g=c.createRadialGradient(w*x,h*y,0,w*x,h*y,w*.7);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,w,h)});
     STARS.forEach(s=>{c.fillStyle=`rgba(230,236,255,${.25+.5*(.5+.5*Math.sin(t*1.4+s.p))})`;c.beginPath();c.arc(s.x*w,s.y*h,s.r,0,7);c.fill()});
     const disk=front=>DISK.forEach(p=>{const a=p.a+t*(.22/Math.pow(p.r,1.5));const x=Math.cos(a)*p.r,z=Math.sin(a)*p.r,y=p.dy;
@@ -2207,22 +2216,22 @@ const sky=(()=>{
       if((z2>0)!==front)return;const q=pr({x:x3,y:y3,z:z2*.9},R),al=p.l*(.35+.65*(z2+1.6)/3.2);
       c.fillStyle=p.b?`rgba(120,160,255,${al})`:`rgba(255,${214+Math.round(30*p.l)},${150+Math.round(60*p.l)},${al})`;c.fillRect(q.x,q.y,p.s*q.k,p.s*q.k)});
     disk(false);
-    const g=c.createRadialGradient(w/2,h*.5,0,w/2,h*.5,R*1.15);g.addColorStop(0,"rgba(255,236,190,.55)");g.addColorStop(.25,"rgba(240,200,110,.22)");g.addColorStop(.6,"rgba(47,107,255,.10)");g.addColorStop(1,"rgba(47,107,255,0)");c.fillStyle=g;c.beginPath();c.arc(w/2,h*.5,R*1.15,0,7);c.fill();
+    const g=c.createRadialGradient(w/2,CY0,0,w/2,CY0,R*1.15);g.addColorStop(0,"rgba(255,236,190,.55)");g.addColorStop(.25,"rgba(240,200,110,.22)");g.addColorStop(.6,"rgba(47,107,255,.10)");g.addColorStop(1,"rgba(47,107,255,0)");c.fillStyle=g;c.beginPath();c.arc(w/2,CY0,R*1.15,0,7);c.fill();
     proj=[];
     const pts=SP.map((p,k)=>{const e=ease((el-.15-k*.012)/1.4),sc=1+(1-e)*3.2,v=rot(p);return {i:p.i,v,e,q:pr({x:v.x*sc,y:v.y*sc,z:Math.min(v.z*sc,2.4)},R)}}).sort((a,b)=>a.v.z-b.v.z);
-    const nm=P=>{const d=(P.v.z+1)/2,on=P.i===SEL,fs=on?22:7+10*d*d,rc=Math.hypot(P.q.x-w/2,P.q.y-h*.5)/R,clr=Math.min(1,Math.max(0,(rc-.32)/.25));
+    const nm=P=>{const d=(P.v.z+1)/2,on=P.i===SEL,fs=on?22:7+10*d*d,rc=Math.hypot(P.q.x-w/2,P.q.y-CY0)/R,clr=Math.min(1,Math.max(0,(rc-.32)/.25));
       const al=on?1:(.06+.8*Math.pow(d,2.2))*(P.v.z>0?clr:1);if(al<.03||P.e<=0)return;c.globalAlpha=P.e;
       c.font=`${fs}px ${FONT}`;c.textAlign="center";c.textBaseline="middle";if(on){c.shadowColor="rgba(255,215,140,1)";c.shadowBlur=18}else if(d>.8){c.shadowColor="rgba(255,215,140,.7)";c.shadowBlur=8*d}
       c.fillStyle=on?"#fff6da":`rgba(246,222,165,${al})`;c.fillText(NAMES[P.i].ar,P.q.x,P.q.y);c.shadowBlur=0;
       if(on){c.strokeStyle="rgba(120,160,255,.9)";c.lineWidth=1.2;c.beginPath();c.arc(P.q.x,P.q.y,fs*1.35,0,7);c.stroke()}c.globalAlpha=1;proj.push({i:P.i,x:P.q.x,y:P.q.y,z:P.v.z})};
     pts.filter(P=>P.v.z<0).forEach(nm);
     const ae=ease((el-1.3)/1.1);c.globalAlpha=ae;c.font=`${Math.round(R*.52*(.85+.15*ae))}px ${FONT}`;c.textAlign="center";c.textBaseline="middle";c.shadowColor="rgba(255,210,120,.95)";c.shadowBlur=26;
-    const lg=c.createLinearGradient(w/2-R*.4,0,w/2+R*.4,0);lg.addColorStop(0,"#c9953f");lg.addColorStop(.5,"#fff4d4");lg.addColorStop(1,"#c9953f");c.fillStyle=lg;c.fillText(NAMES[AL].ar,w/2,h*.5);c.shadowBlur=0;c.globalAlpha=1;
-    proj.push({i:AL,x:w/2,y:h*.5,z:1,big:R*.3});
-    if(el>1.3&&el<2.6){const k=(el-1.3)/1.3,bg=c.createRadialGradient(w/2,h*.5,0,w/2,h*.5,R*(.3+1.6*k));bg.addColorStop(0,`rgba(255,236,190,${.5*(1-k)})`);bg.addColorStop(1,"rgba(255,236,190,0)");c.fillStyle=bg;c.fillRect(0,0,w,h)}
+    const lg=c.createLinearGradient(w/2-R*.4,0,w/2+R*.4,0);lg.addColorStop(0,"#c9953f");lg.addColorStop(.5,"#fff4d4");lg.addColorStop(1,"#c9953f");c.fillStyle=lg;c.fillText(NAMES[AL].ar,w/2,CY0);c.shadowBlur=0;c.globalAlpha=1;
+    proj.push({i:AL,x:w/2,y:CY0,z:1,big:R*.3});
+    if(el>1.3&&el<2.6){const k=(el-1.3)/1.3,bg=c.createRadialGradient(w/2,CY0,0,w/2,CY0,R*(.3+1.6*k));bg.addColorStop(0,`rgba(255,236,190,${.5*(1-k)})`);bg.addColorStop(1,"rgba(255,236,190,0)");c.fillStyle=bg;c.fillRect(0,0,w,h)}
     pts.filter(P=>P.v.z>=0).forEach(nm);
     disk(true);
-    if(WAVE){const k=(performance.now()-WAVE.t)/1100,q=WAVE.c?{x:w/2,y:h*.5}:proj.find(o=>o.i===SEL);if(k>1)WAVE=null;else if(q){c.strokeStyle=`rgba(140,180,255,${.9*(1-k)})`;c.lineWidth=2*(1-k)+.5;c.beginPath();c.arc(q.x,q.y,10+k*90,0,7);c.stroke();c.strokeStyle=`rgba(255,220,150,${.6*(1-k)})`;c.beginPath();c.arc(q.x,q.y,6+k*55,0,7);c.stroke()}}
+    if(WAVE){const k=(performance.now()-WAVE.t)/1100,q=WAVE.c?{x:w/2,y:CY0}:proj.find(o=>o.i===SEL);if(k>1)WAVE=null;else if(q){c.strokeStyle=`rgba(140,180,255,${.9*(1-k)})`;c.lineWidth=2*(1-k)+.5;c.beginPath();c.arc(q.x,q.y,10+k*90,0,7);c.stroke();c.strokeStyle=`rgba(255,220,150,${.6*(1-k)})`;c.beginPath();c.arc(q.x,q.y,6+k*55,0,7);c.stroke()}}
     if(tyaw!==null){const dy=((tyaw-yaw+Math.PI*3)%(Math.PI*2))-Math.PI;yaw+=dy*.07;pitch+=(tpitch-pitch)*.07;if(Math.abs(dy)<.002&&Math.abs(tpitch-pitch)<.002){tyaw=null;vy=reduce?0:.0012}}
     else if(!drag){yaw+=vy;pitch+=vp;vp*=.95;pitch=Math.max(-1.1,Math.min(1.1,pitch));if(Math.abs(vy)>.0026)vy*=.96}
     if(!reduce||drag||tyaw!==null||WAVE)requestAnimationFrame(frame);else setTimeout(()=>requestAnimationFrame(frame),250);
