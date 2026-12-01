@@ -804,7 +804,7 @@ body{font-family:var(--f-body);font-size:17px;line-height:1.5}
 body:not(.sepia) .som-cart{line-height:1.65!important;display:block}
 body:not(.sepia) .som-h .ov-eyebrow{margin-top:4px}
 body:not(.sepia) .som{background:radial-gradient(120% 70% at 50% 18%,#0f1630 0%,#080a14 50%,#030407 100%)!important}body:not(.sepia) .som::before{background:radial-gradient(70% 22% at 50% 0%,rgba(47,107,255,.22),transparent)!important}
-body:not(.sepia) #somdust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}body:not(.sepia) .som>*:not(#somdust){position:relative;z-index:1}
+body:not(.sepia) #somdust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}body:not(.sepia) .som:not(.nall)>*:not(#somdust){position:relative;z-index:1}
 body:not(.sepia) .som-top{padding-top:16px}body:not(.sepia) .som-h{gap:0}
 body:not(.sepia) .som-cart{border:0!important;background:none!important;color:#f0d38a!important;padding:0!important;font-size:32px!important;text-shadow:0 0 16px rgba(240,200,110,.55)}
 body:not(.sepia) .som-h .ov-eyebrow{font:500 12px -apple-system,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#8d8f97!important}
@@ -872,6 +872,23 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
 .nall.anim .som-h .ov-eyebrow,.nall.anim .na-modes{animation:lrUp .7s cubic-bezier(.2,.7,.2,1) 1.2s both}
 .nall.anim .na-list>li{animation:lrUp .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--k,8)*.1s + 1.45s)}
 @media (prefers-reduced-motion:reduce){.nall.anim *,.nall.anim *::after{animation:none!important}}
+/* 99 noms à la suite : même style que le sommaire des sourates */
+#nadust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+body:not(.sepia) .nall>.som-top,body:not(.sepia) .nall>.na-modes,body:not(.sepia) .nall>.na-list{position:relative;z-index:1}body:not(.sepia) .nall>.na-bar{z-index:2}
+body:not(.sepia) .nall .na-modes button{font-family:-apple-system,system-ui,sans-serif!important;background:rgba(10,14,30,.6);border-color:rgba(240,211,138,.25)}
+body:not(.sepia) .nall .na-modes button small{font-family:-apple-system,system-ui,sans-serif}
+body:not(.sepia) .nall .na-modes button[aria-pressed="true"]{border-color:rgba(240,211,138,.85);box-shadow:0 0 16px -6px rgba(240,200,110,.7)}
+body:not(.sepia) .nall .na{grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"n tr ar" "n fr ar" "n you more";padding:15px 4px;border:0;border-radius:0;position:relative;background:none}
+body:not(.sepia) .nall .na::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(227,193,120,.45) 30%,rgba(227,193,120,.45) 70%,transparent)}
+body:not(.sepia) .nall .na.cur{background:linear-gradient(90deg,rgba(47,107,255,.14),transparent 65%)}
+body:not(.sepia) .nall .na.cur::before{content:"";position:absolute;left:-16px;top:10px;bottom:10px;width:3px;border-radius:3px;background:#2f6bff;box-shadow:0 0 12px #2f6bff,0 0 2px #9fc0ff}
+body:not(.sepia) .nall .na-n{align-self:center;padding:0;font:600 15px -apple-system,system-ui,sans-serif;background:linear-gradient(180deg,#fff1c4,#c9953f);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+body:not(.sepia) .nall .na-tr{font:600 17px -apple-system,system-ui,sans-serif;letter-spacing:0;color:#f4f1ea}
+body:not(.sepia) .nall .na-fr{font:400 13px -apple-system,system-ui,sans-serif;color:#8d8f97}
+body:not(.sepia) .nall .na-ar{font-size:30px;line-height:1.6;color:#f0d38a;text-shadow:0 0 14px rgba(240,200,110,.45);align-self:center}
+body:not(.sepia) .nall .na.cur .na-ar{color:#fff1c4;text-shadow:0 0 18px rgba(240,205,130,.7)}
+body:not(.sepia) .nall .na-more{font:500 12px -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#c9a95c;padding:4px 0 0;justify-self:end}
+body:not(.sepia) .nall .na-you{font:500 12px -apple-system,system-ui,sans-serif;letter-spacing:0;text-transform:none}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
@@ -1089,6 +1106,7 @@ body:not(.sepia) .som-ar{font-size:30px!important;color:#f0d38a!important;text-s
   </div>
   <!-- les 99 noms à la suite, à lire ou à écouter -->
   <div id="nall" class="som nall" hidden>
+    <canvas id="nadust" class="dustc" aria-hidden="true"></canvas>
     <div class="som-top">
       <button class="ov-back" id="na-back" aria-label="Retour">←</button>
       <div class="som-h"><span class="som-cart"><span class="na-pen">أسماء الله الحسنى</span></span><span class="ov-eyebrow">Les 99 noms · à la suite</span></div>
@@ -2139,9 +2157,9 @@ function resumeRender(){const el=$("som-resume"),pos=store.get("coran-pos",null)
   el.innerHTML=h;el.hidden=!h;
   el.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>openSurah(+b.dataset.n,+b.dataset.v));
   el.querySelectorAll(".som-bm-x").forEach(b=>b.onclick=()=>{BM.splice(+b.dataset.i,1);store.set("coran-mp",BM);resumeRender()})}
-function somDust(){const cv=$("somdust");if(!cv||cv._on)return;cv._on=1;const c=cv.getContext("2d");let w=0,h=0;
+function somDust(cid="somdust",bid="som"){const cv=$(cid);if(!cv||cv._on)return;cv._on=1;const c=cv.getContext("2d");let w=0,h=0;
   const P=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.5,s:.2+Math.random()*.8,p:Math.random()*6}));
-  (function f(ms){if($("som").hidden||document.body.classList.contains("sepia")){cv._on=0;return}
+  (function f(ms){if($(bid).hidden||document.body.classList.contains("sepia")){cv._on=0;return}
     const d=Math.min(2,devicePixelRatio||1);if(cv.clientWidth!==w||cv.clientHeight!==h){w=cv.clientWidth;h=cv.clientHeight;cv.width=w*d;cv.height=h*d}
     c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);const t=ms/1000;
     P.forEach(q=>{if(!reduce){q.y-=.00045*q.s;if(q.y<-.02){q.y=1.02;q.x=Math.random()}}c.fillStyle=`rgba(255,226,160,${.2+.45*(.5+.5*Math.sin(t*1.3+q.p))})`;c.beginPath();c.arc(q.x*w+Math.sin(t*.5+q.p)*8,q.y*h,q.r,0,7);c.fill()});
@@ -2506,7 +2524,7 @@ function naStep(){if(!NA.on)return;if(NA.k>=NA.steps.length){naStop();return}
 function naPlay(){if(NA.on){naStop();return}hush("na");if(!("speechSynthesis" in window))return;
   try{speechSynthesis.cancel()}catch(e){}NA.on=true;NA.steps=naBuild();NA.k=0;$("na-play").textContent="❚❚ Pause";naStep()}
 function naStop(){NA.on=false;clearTimeout(NA.timer);try{TVA.pause();TVA.ontimeupdate=null}catch(e){}try{speechSynthesis.cancel()}catch(e){}$("na-play").textContent="▶ Écouter";document.querySelectorAll(".na.you").forEach(x=>x.classList.remove("you"))}
-function naOpen(play){if(!$("na-list").children.length)naRender();$("nall").hidden=false;
+function naOpen(play){if(!$("na-list").children.length)naRender();$("nall").hidden=false;somDust("nadust","nall");
   {const n=$("nall");[...$("na-list").children].forEach((li,k)=>li.style.setProperty("--k",Math.min(k,8)));n.classList.remove("anim");void n.offsetWidth;n.classList.add("anim");clearTimeout(n._a);n._a=setTimeout(()=>n.classList.remove("anim"),3600)}document.body.style.overflow="hidden";naHi(NA.i,true);if(play)naPlay()}
 $("na-read").onclick=()=>naOpen(false);$("na-listen").onclick=()=>naOpen(true);
 $("na-back").onclick=()=>{naStop();$("nall").hidden=true;document.body.style.overflow=""};
