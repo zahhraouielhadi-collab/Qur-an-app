@@ -895,6 +895,14 @@ html:not(#_) body .som-tr,html:not(#_) body .na-tr,html:not(#_) body .nm-sel-tr{
 html:not(#_) body .hr-title{font-size:32px!important;color:#f4e6c4}
 html:not(#_) body .nm-sel-tr{color:#f4e6c4!important}
 html:not(#_) body .ov-gloss h2 em,html:not(#_) body .ov-final p em{font-family:inherit}
+/* accueil : boutons raffinés — verre fumé, liseré en dégradé doré lumineux, texte doré */
+html:not(#_) body .hr-open,html:not(#_) body .hm-qib{background:linear-gradient(180deg,rgba(255,230,170,.10),rgba(255,230,170,.02)),rgba(8,10,20,.45)!important;color:#f3d993!important;border:1px solid transparent!important;
+ background-clip:padding-box!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 22px -8px rgba(240,200,110,.55),inset 0 1px 0 rgba(255,240,210,.15)!important;text-shadow:0 0 12px rgba(240,200,110,.45)}
+html:not(#_) body .hr-open::before,html:not(#_) body .hm-qib::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(120deg,rgba(255,236,190,.95),rgba(201,149,63,.35) 35%,rgba(47,107,255,.55) 65%,rgba(255,236,190,.85));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html:not(#_) body .hr-open{position:relative;font:500 16px -apple-system,system-ui,sans-serif!important;letter-spacing:.02em;padding:13px 30px!important}
+html:not(#_) body .hm-qib svg{color:#f3d993!important}
+html:not(#_) body .hero.day~.hr-open{background:linear-gradient(180deg,rgba(255,240,200,.16),rgba(255,240,200,.04)),rgba(20,30,70,.35)!important}
 </style>
 
 <canvas class="bk-bg" id="bk-bg"></canvas>
