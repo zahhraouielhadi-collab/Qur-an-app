@@ -1236,6 +1236,9 @@ html:not(#_) body .hero.day~.hr-open{background:linear-gradient(180deg,rgba(255,
     <h2 class="set-h">Réglages</h2>
     <div class="set-card"><span class="eyebrow">Récitateur</span><div class="set-recs" id="set-recs"></div>
       <p class="set-note">Al-ʿAfâsî et al-Ghâmidî : tout le Coran. Les autres récitateurs : Al-Fâtiha, Al-Kahf, Yâ-Sîn, Al-Mulk et le Juz ʿAmma (78 à 114). La lumière suit chaque mot exactement avec al-ʿAfâsî, al-Ḥuṣarî et ash-Shuraym (minutage quran-align, C. Pfair, CC BY 4.0) ; avec les autres, elle est estimée.</p></div>
+    <div class="set-card"><span class="eyebrow">Adhan aux heures de prière</span><div class="set-seg" data-k="adhan" data-v="off,makkah,madina,quds" data-l="Aucun,La Mecque,Médine,Al-Quds"></div>
+      <button class="ov-btn" id="adhan-test" style="margin-top:10px">▶ Écouter cet adhan</button>
+      <p class="set-note" id="adhan-note">L'adhan se joue à l'heure de chaque prière, quand l'appli est ouverte. Touche l'écran une fois après l'ouverture pour que l'iPhone autorise le son.</p></div>
     <div class="set-card"><span class="eyebrow">Vitesse de lecture</span><div class="set-seg" data-k="rate" data-v="0.75,1,1.25,1.5" data-l="0,75×,1×,1,25×,1,5×"></div></div>
     <div class="set-card"><span class="eyebrow">Répéter chaque verset</span><div class="set-seg" data-k="rep" data-v="1,3,5,10,99" data-l="1 fois,3 fois,5 fois,10 fois,En boucle"></div>
       <p class="set-note">Pour apprendre par cœur : chaque verset est répété avant de passer au suivant.</p></div>
@@ -1439,7 +1442,7 @@ const SOM=[["الفَاتِحة","Al-Fâtiha","L'Ouverture",7,1,1],["البَق�
 const CUR={n:1,au:null,loading:0,single:false,src:"",gh:null};
 const RECS=[["alafasy","Mishary al-ʿAfâsî","مشاري العفاسي"],["ghamdi","Saad al-Ghamdi","سعد الغامدي"],["sudais","ʿAbd ar-Rahmân as-Sudays","عبد الرحمن السديس"],["shuraym","Saʿûd ash-Shuraym","سعود الشريم"],["maher_muaiqly","Mâhir al-Muʿayqlî","ماهر المعيقلي"],["husary","Mahmûd Khalîl al-Husarî","محمود خليل الحصري"]];
 const AUDN=new Set([1,18,36,67,...Array.from({length:37},(_,i)=>78+i)]);
-const SET_DEF={frv:"tel",rec:"ghamdi",rate:1,rep:1,next:true,ar:100,fr:100,theme:"nuit",voice:"",follow:true};
+const SET_DEF={adhan:"off",frv:"tel",rec:"ghamdi",rate:1,rep:1,next:true,ar:100,fr:100,theme:"nuit",voice:"",follow:true};
 const SET=Object.assign({},SET_DEF,(()=>{try{return JSON.parse(localStorage.getItem("coran-reglages")||"{}")}catch(e){return {}}})());
 if(!SET.v3){SET.v3=1;if(SET.theme==="mushaf")SET.theme="nuit"} /* retour au fond Nuit par défaut */
 if(!SET.v4){SET.v4=1}
@@ -2970,6 +2973,18 @@ function dayCheck(){const b=$("day-banner"),sub=$("hr-sub");b.classList.remove("
   sub.classList.toggle("due",due);sub.textContent=due?"Pas encore lu aujourd'hui · quelques versets suffisent":"114 sourates · 6236 versets"}
 $("day-banner-go").onclick=()=>{$("day-banner").classList.remove("on");const p=store.get("coran-pos",null);p&&p.n?openSurah(p.n,p.v):openSurah(1,0)};
 $("day-banner-x").onclick=()=>{store.set("coran-day-x",dayK());$("day-banner").classList.remove("on")};
+/* ---------- adhan aux heures de prière (appli ouverte) : voix au choix dans les réglages ---------- */
+const ADHAN={makkah:"au/adhan/makkah.mp3",madina:"au/adhan/madina.mp3",quds:"au/adhan/quds.mp3"};
+const adhanAu=new Audio();adhanAu.preload="none";let adhanOk=false,adhanLast="";
+function adhanUnlock(){if(adhanOk||SET.adhan==="off")return;adhanOk=true;try{adhanAu.src=ADHAN[SET.adhan];adhanAu.muted=true;const p=adhanAu.play();p&&p.then(()=>{adhanAu.pause();adhanAu.currentTime=0;adhanAu.muted=false}).catch(()=>{adhanAu.muted=false;adhanOk=false})}catch(e){}}
+addEventListener("pointerdown",adhanUnlock,{capture:true});
+function adhanPlay(){const f=ADHAN[SET.adhan];if(!f)return;try{if(!adhanAu.src.endsWith(f))adhanAu.src=f;adhanAu.muted=false;adhanAu.currentTime=0;adhanAu.play().catch(()=>{})}catch(e){}}
+function adhanTick(){if(SET.adhan==="off")return;let T;try{T=invTimes()}catch(e){}if(!T)return;const n=Date.now();
+  [["fajr",T.t.fajr],["dhuhr",T.t.dhuhr],["asr",T.t.asr],["maghrib",T.t.maghrib],["isha",T.t.isha]].forEach(([k,d])=>{const dt=n-d.getTime(),key=dayK()+k;if(dt>=0&&dt<90000&&adhanLast!==key){adhanLast=key;adhanPlay()}})}
+setInterval(adhanTick,15000);
+$("adhan-test").onclick=()=>{if(adhanAu.paused||adhanAu.ended){adhanPlay();$("adhan-test").textContent="❚❚ Arrêter"}else{adhanAu.pause();$("adhan-test").textContent="▶ Écouter cet adhan"}};
+adhanAu.onended=adhanAu.onpause=()=>{$("adhan-test").textContent="▶ Écouter cet adhan"};
+adhanAu.onerror=()=>{if(SET.adhan!=="off")$("adhan-note").textContent="Cet enregistrement n'est pas encore disponible dans l'appli."};
 setTimeout(dayCheck,6000);setInterval(()=>{dayCheck();dayNight()},5*60000);
 
 // --- gestes comme sur iPhone : glisser vers le bas ferme la fenêtre, glisser depuis le bord gauche revient en arrière ---
